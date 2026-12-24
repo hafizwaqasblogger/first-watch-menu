@@ -316,50 +316,19 @@
 
     items.forEach((item) => {
       const isFav = state.favs.includes(item.id);
-      const tagNodes = item.tags
-        .map(getBadgeInfo)
-        .filter(Boolean)
-        .map((info) => el("span", { class: info.cls, text: info.label }));
 
       const card = el("article", { class: "menu-card" }, [
-        el("div", { class: "menu-card__head" }, [
-          el("div", { class: "menu-card__lead" }, [
-            el("img", {
-              class: "menu-card__thumb",
-              src: getItemImage(item),
-              alt: `${item.name} thumbnail`,
-              loading: "lazy",
-              decoding: "async",
-              width: "72",
-              height: "72"
-            }),
-            el("div", null, [
-              el("div", { class: "menu-card__cat", text: item.category }),
-              el("h3", { text: item.name })
-            ])
-          ]),
-          el("div", { class: "price-block" }, [
-            el("div", { class: "price-block__main", text: money(getPrice(item.price)) }),
-            el("div", {
-              class: "price-block__sub",
-              text: state.mode === "delivery" ? "Delivery est." : "Dine-in est."
-            })
-          ])
-        ]),
-        el("p", { class: "menu-card__desc", text: item.desc }),
-        el("div", { class: "menu-card__macros" }, [
-          el("span", null, [el("strong", { text: String(item.calories) }), " cal"]),
-          el("span", null, [el("strong", { text: `${item.protein}g` }), " protein"]),
-          el("span", null, [el("strong", { text: `${item.carbs}g` }), " carbs"]),
-          el("span", null, [el("strong", { text: `${item.fat}g` }), " fat"]),
-          el("span", { style: "color: var(--text-muted);", text: `Allergens: ${item.allergens}` })
-        ]),
-        el("div", { class: "menu-card__foot" }, [
-          el("div", { class: "tags" }, tagNodes),
-          el("div", { style: "display:flex; gap:6px; align-items:center;" }, [
+        el("div", { class: "menu-card__media" }, [
+          el("img", {
+            src: getItemImage(item),
+            alt: `${item.name} — First Watch menu dish`,
+            loading: "lazy",
+            decoding: "async"
+          }),
+          el("div", { class: "menu-card__quick" }, [
             el("button", {
               type: "button",
-              class: "icon-btn" + (isFav ? " is-fav" : ""),
+              class: "media-btn media-btn--fav" + (isFav ? " is-fav" : ""),
               "data-fav": item.id,
               "aria-label": isFav ? `Remove ${item.name} from favorites` : `Save ${item.name} to favorites`,
               title: isFav ? "Saved" : "Save favorite",
@@ -367,10 +336,20 @@
             }),
             el("button", {
               type: "button",
-              class: "btn btn-primary btn-sm",
+              class: "media-btn media-btn--add",
               "data-add": item.id,
-              text: "+ Add"
+              "aria-label": `Add ${item.name} to Meal Calculator`,
+              title: "Add to Meal Calculator",
+              text: "+"
             })
+          ])
+        ]),
+        el("div", { class: "menu-card__body" }, [
+          el("h3", { class: "menu-card__title", text: item.name }),
+          el("p", { class: "menu-card__desc", text: item.desc }),
+          el("div", { class: "menu-card__price-row" }, [
+            el("span", { class: "menu-card__price", text: money(getPrice(item.price)) }),
+            el("span", { class: "menu-card__cal", text: `kCal ${item.calories}` })
           ])
         ])
       ]);
