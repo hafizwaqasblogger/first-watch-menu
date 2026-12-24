@@ -200,6 +200,37 @@
     });
   }
 
+  function getItemImage(item) {
+    const byId = {
+      "million-dollar-bacon": "assets/images/million-dollar-bacon.jpg",
+      "traditional": "assets/images/traditional-breakfast.jpg",
+      "tri-fecta": "assets/images/tri-fecta.jpg",
+      "lemon-ricotta": "assets/images/lemon-ricotta-pancakes.jpg",
+      "million-dollar-sandwich": "assets/images/million-dollar-sandwich.jpg",
+      "morning-meditation": "assets/images/juice-bar.jpg",
+      "kale-tonic": "assets/images/juice-bar.jpg",
+      "purple-haze": "assets/images/juice-bar.jpg"
+    };
+    if (byId[item.id]) return byId[item.id];
+
+    const byCategory = {
+      "Classic Favorites": "assets/images/traditional-breakfast.jpg",
+      "The Healthier Side": "assets/images/juice-bar.jpg",
+      "From The Griddle": "assets/images/lemon-ricotta-pancakes.jpg",
+      "Egg-sclusives": "assets/images/traditional-breakfast.jpg",
+      "Omelets": "assets/images/traditional-breakfast.jpg",
+      "Frittatas": "assets/images/traditional-breakfast.jpg",
+      "Power Bowls": "assets/images/traditional-breakfast.jpg",
+      "Salads": "assets/images/juice-bar.jpg",
+      "Sandwiches": "assets/images/million-dollar-sandwich.jpg",
+      "Sides & Extras": "assets/images/million-dollar-bacon.jpg",
+      "Kids Menu": "assets/images/tri-fecta.jpg",
+      "Juice Bar & Drinks": "assets/images/juice-bar.jpg",
+      "Seasonal & Brunch": "assets/images/juice-bar.jpg"
+    };
+    return byCategory[item.category] || "assets/images/traditional-breakfast.jpg";
+  }
+
   function renderPopular() {
     const grid = document.getElementById("popularGrid");
     if (!grid) return;
@@ -211,32 +242,42 @@
 
     popular.forEach((item) => {
       const card = el("article", { class: "pop-card" }, [
-        el("div", { class: "pop-card__top" }, [
-          el("span", { class: "pop-card__rank", text: `#${item.popularRank} Fan Favorite` }),
-          el("span", { class: "pop-card__price", text: money(getPrice(item.price)) })
-        ]),
-        el("h3", { text: item.name }),
-        el("p", { text: item.desc }),
-        el("div", { class: "pop-card__meta" }, [
-          el("span", { text: `${item.calories} cal` }),
-          el("span", { text: "•" }),
-          el("span", { text: `${item.protein}g protein` }),
-          el("span", { text: "•" }),
-          el("span", { text: item.category })
-        ]),
-        el("div", { class: "pop-card__actions" }, [
-          el("button", {
-            type: "button",
-            class: "btn btn-primary btn-sm",
-            "data-add": item.id,
-            text: "+ Add to Calculator"
-          }),
-          el("button", {
-            type: "button",
-            class: "btn btn-outline btn-sm",
-            "data-jump-cat": item.category,
-            text: "See Category"
+        el("div", { class: "pop-card__media" }, [
+          el("img", {
+            src: getItemImage(item),
+            alt: `${item.name} — First Watch menu dish`,
+            loading: "lazy",
+            decoding: "async"
           })
+        ]),
+        el("div", { class: "pop-card__body" }, [
+          el("div", { class: "pop-card__top" }, [
+            el("span", { class: "pop-card__rank", text: `#${item.popularRank} Fan Favorite` }),
+            el("span", { class: "pop-card__price", text: money(getPrice(item.price)) })
+          ]),
+          el("h3", { text: item.name }),
+          el("p", { text: item.desc }),
+          el("div", { class: "pop-card__meta" }, [
+            el("span", { text: `${item.calories} cal` }),
+            el("span", { text: "•" }),
+            el("span", { text: `${item.protein}g protein` }),
+            el("span", { text: "•" }),
+            el("span", { text: item.category })
+          ]),
+          el("div", { class: "pop-card__actions" }, [
+            el("button", {
+              type: "button",
+              class: "btn btn-primary btn-sm",
+              "data-add": item.id,
+              text: "+ Add to Calculator"
+            }),
+            el("button", {
+              type: "button",
+              class: "btn btn-outline btn-sm",
+              "data-jump-cat": item.category,
+              text: "See Category"
+            })
+          ])
         ])
       ]);
       grid.appendChild(card);
@@ -282,9 +323,20 @@
 
       const card = el("article", { class: "menu-card" }, [
         el("div", { class: "menu-card__head" }, [
-          el("div", null, [
-            el("div", { class: "menu-card__cat", text: item.category }),
-            el("h3", { text: item.name })
+          el("div", { class: "menu-card__lead" }, [
+            el("img", {
+              class: "menu-card__thumb",
+              src: getItemImage(item),
+              alt: `${item.name} thumbnail`,
+              loading: "lazy",
+              decoding: "async",
+              width: "72",
+              height: "72"
+            }),
+            el("div", null, [
+              el("div", { class: "menu-card__cat", text: item.category }),
+              el("h3", { text: item.name })
+            ])
           ]),
           el("div", { class: "price-block" }, [
             el("div", { class: "price-block__main", text: money(getPrice(item.price)) }),
