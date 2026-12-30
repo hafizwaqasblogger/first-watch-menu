@@ -636,7 +636,7 @@
 
     // Delegated click handler (secure, zero inline handlers)
     document.addEventListener("click", (e) => {
-      const target = e.target.closest("button");
+      const target = e.target.closest("button, a[data-jump-cat]");
       if (!target) return;
 
       if (target.hasAttribute("data-mode")) {
@@ -707,12 +707,82 @@
         return;
       }
 
+      if (target.hasAttribute("data-sort-protein")) {
+        state.sort = "protein-desc";
+        state.category = "All";
+        const sortSelect = document.getElementById("sortSelect");
+        if (sortSelect) sortSelect.value = "protein-desc";
+        renderCategoryPills();
+        renderMenu();
+        document.getElementById("full-menu")?.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+
+      if (target.id === "runPickerBtn") {
+        runBrunchPicker();
+        return;
+      }
+
       if (target.classList.contains("faq-q")) {
         const item = target.closest(".faq-item");
         if (!item) return;
         const open = item.classList.toggle("is-open");
         target.setAttribute("aria-expanded", String(open));
       }
+    });
+  }
+
+  function updateBillSplitter() {
+    const bill = Number(document.getElementById("splitBill")?.value) || 0;
+    const people = Math.max(1, Number(document.getElementById("splitPeople")?.value) || 1);
+    const taxPct = Number(document.getElementById("splitTax")?.value) || 0;
+    const tipPct = Number(document.getElementById("splitTip")?.value) || 0;
+    const grand = bill * (1 + taxPct / 100 + tipPct / 100);
+    const each = grand / people;
+    const gEl = document.getElementById("splitGrand");
+    const eEl = document.getElementById("splitEach");
+    if (gEl) gEl.textContent = money(grand);
+    if (eEl) eEl.textContent = money(each);
+  }
+
+  function runBrunchPicker() {
+    const mood = document.getElementById("pickMood")?.value || "any";
+    const diet = document.getElementById("pickDiet")?.value || "any";
+    const box = document.getElementById("pickerResults");
+    if (!box) return;
+    box.textContent = "";
+
+    let pool = DATA.items.slice();
+    if (diet !== "any") {
+      const dMatch = pool.filter((x) => x.tags.includes(diet));
+      if (dMatch.length) pool = dMatch;
+    }
+
+    if (mood === "sweet") {
+      pool.sort((a, b) => (b.category === "From The Griddle" ? 1 : 0) - (a.category === "From The Griddle" ? 1 : 0) || b.carbs - a.carbs);
+    } else if (mood === "fresh") {
+      pool.sort((a, b) => a.calories - b.calories);
+    } else if (mood === "savory") {
+      pool.sort((a, b) => b.protein - a.protein);
+    } else {
+      pool.sort((a, b) => (a.popularRank ?? 99) - (b.popularRank ?? 99));
+    }
+
+    pool.slice(0, 3).forEach((item) => {
+      box.appendChild(
+        el("div", { class: "calc-item" }, [
+          el("div", { class: "calc-item__info" }, [
+            el("strong", { text: item.name }),
+            el("span", { text: `${money(getPrice(item.price))} • ${item.calories} cal • ${item.protein}g protein` })
+          ]),
+          el("button", {
+            type: "button",
+            class: "btn btn-primary btn-sm",
+            "data-add": item.id,
+            text: "+ Add"
+          })
+        ])
+      );
     });
   }
 
@@ -726,4 +796,9 @@
   renderFaqs();
   setMode(state.mode);
   bindEvents();
+  ["splitBill", "splitPeople", "splitTax", "splitTip"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("input", updateBillSplitter);
+  });
+  updateBillSplitter();
+  runBrunchPicker();
 })();
