@@ -240,7 +240,7 @@
       .filter((x) => x.popularRank !== null)
       .sort((a, b) => a.popularRank - b.popularRank);
 
-    popular.forEach((item) => {
+    popular.forEach((item, idx) => {
       const card = el("article", { class: "pop-card" }, [
         el("div", { class: "pop-card__media" }, [
           el("img", {
@@ -250,34 +250,22 @@
             decoding: "async"
           })
         ]),
+        el("div", { class: "pop-perf", "aria-hidden": "true" }),
         el("div", { class: "pop-card__body" }, [
-          el("div", { class: "pop-card__top" }, [
-            el("span", { class: "pop-card__rank", text: `#${item.popularRank} Fan Favorite` }),
-            el("span", { class: "pop-card__price", text: money(getPrice(item.price)) })
-          ]),
+          el("span", { class: "pop-num", text: `0${idx + 1}` }),
           el("h3", { text: item.name }),
           el("p", { text: item.desc }),
-          el("div", { class: "pop-card__meta" }, [
-            el("span", { text: `${item.calories} cal` }),
-            el("span", { text: "•" }),
-            el("span", { text: `${item.protein}g protein` }),
-            el("span", { text: "•" }),
-            el("span", { text: item.category })
+          el("div", { class: "pop-foot" }, [
+            el("span", { class: "pop-foot__price", text: money(getPrice(item.price)) }),
+            el("span", { class: "pop-foot__cal", text: `${item.calories} cal` })
           ]),
-          el("div", { class: "pop-card__actions" }, [
-            el("button", {
-              type: "button",
-              class: "btn btn-primary btn-sm",
-              "data-add": item.id,
-              text: "+ Add to Calculator"
-            }),
-            el("button", {
-              type: "button",
-              class: "btn btn-outline btn-sm",
-              "data-jump-cat": item.category,
-              text: "See Category"
-            })
-          ])
+          el("button", {
+            type: "button",
+            class: "btn btn-terra btn-sm",
+            style: "margin-top:8px; width:100%;",
+            "data-add": item.id,
+            text: "+ Add to Calculator"
+          })
         ])
       ]);
       grid.appendChild(card);
